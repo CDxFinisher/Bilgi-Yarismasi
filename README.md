@@ -1,6 +1,6 @@
 # 🧩 Bilgi Çengeli
 
-Türkçe genel kültür bulmaca oyunu. Tek dosyalık (`index.html`), kurulum gerektirmez.
+Türkçe genel kültür bulmaca oyunu. 
 
 ## Özellikler
 - 6 kategori: Coğrafya, Tarih, Bilim, Sanat & Edebiyat, Spor, Genel Kültür (+ Karışık)
@@ -9,7 +9,7 @@ Türkçe genel kültür bulmaca oyunu. Tek dosyalık (`index.html`), kurulum ger
 - İlerleme tarayıcıda (localStorage) saklanır
 
 ## Çalıştırma
-`index.html` dosyasını tarayıcıda aç.
+`index.html` dosyasını tarayıcıda aç
 
 ## GitHub Pages ile yayınlama
 Repo → Settings → Pages → Branch: `main` / root → Save.
