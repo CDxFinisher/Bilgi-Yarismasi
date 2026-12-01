@@ -9,12 +9,8 @@ Türkçe genel kültür bulmaca oyunu.
 - İlerleme tarayıcıda (localStorage) saklanır
 
 ## Çalıştırma
-`index.html` dosyasını tarayıcıda aç
+https://bilgi-yarismasi-i7dz.onrender.com sitesinden ulaşabilrsiniz.
 
-## GitHub Pages ile yayınlama
-Repo → Settings → Pages → Branch: `main` / root → Save.
-Birkaç dakika sonra `https://KULLANICI.github.io/REPO/` adresinde oynanır.
 
 ## Kelime eklemek
-`index.html` içindeki `RAW` bölümüne `kategori|CEVAP|ipucu` biçiminde satır ekle.
 Kategori harfleri: g, t, b, e, s, k. Cevap büyük harf ve boşluksuz olmalı.
