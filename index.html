@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bilgi Çengeli</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fff;--ink:#1f2340;--mut:#6b6f8d;--pri:#3b3fa8;--acc:#e0a526;--cell:#fffdf7;--line:#b9b3a3;--hl:#dfe3ff;--cur:#ffd45e;--ok:#2e9e5b;--bad:#d64545;--key:#fff;--keyb:#d5cfbf}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12142b;--card:#1c1f3d;--ink:#eef0ff;--mut:#9ba0c9;--pri:#6f75ff;--acc:#f2c14e;--cell:#262a4f;--line:#3a3f6e;--hl:#33397a;--cur:#8a6a14;--ok:#52d18a;--bad:#ff7a7a;--key:#2c3160;--keyb:#12142b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{color-scheme:light dark;height:100%}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
+header{padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;font-size:22px}h1 span{color:var(--acc)}
+.stats{color:var(--mut);font-size:14px;text-align:right;line-height:1.3}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 6px;flex:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{display:flex;align-items:center;gap:6px;background:var(--pri);color:#fff;padding:8px}
+.bar div{flex:1;font-size:21px;font-weight:700;line-height:1.25}
+.bar button{width:42px;height:42px;border:0;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
+#msg{display:none;background:var(--ok);color:#fff;padding:10px;text-align:center;font-weight:600}
+#stage{flex:1;overflow:auto;padding:10px 12px}
+#board{display:flex;flex-direction:column;gap:10px;--s:clamp(30px,calc((100vw - 40px)/var(--n) - 3px),46px)}
+.row{background:var(--card);border:2px solid transparent;border-radius:14px;padding:8px 10px 10px}
+.row.on{border-color:var(--acc)}
+.q{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:7px}.q b{color:var(--acc);margin-right:6px}
+.cs{display:flex;gap:3px}
+.cell{width:var(--s);height:var(--s);background:var(--cell);border:1.5px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.row.on .cell{background:var(--hl)}.cell.cur{background:var(--cur)!important}
+.l{font:700 calc(var(--s)*.58) system-ui}.cell.ok .l{color:var(--ok)}.cell.bad .l{color:var(--bad)}
+.tools{display:flex;gap:6px;padding:6px 8px}
+.tools button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 2px;font-size:14px;font-weight:600}
+.tools .p{background:var(--acc);color:#2a2000;border-color:var(--acc)}
+#kb{padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--keyb);display:flex;flex-direction:column;gap:6px}
+.kr{display:flex;gap:4px;justify-content:center}
+.kr button{flex:1;max-width:44px;height:50px;border:0;border-radius:8px;background:var(--key);color:var(--ink);font:600 19px system-ui;box-shadow:0 1px 0 rgba(0,0,0,.25);touch-action:manipulation}
+.kr button.w{max-width:64px;flex:1.5}.kr button:active{background:var(--cur)}
+.ov{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}.ov.open{display:flex}.ov .card{width:100%;max-width:420px;text-align:center;margin:auto}
+.big{font-size:64px;font-weight:800;color:var(--acc);line-height:1.1}
+.g3{display:flex;gap:8px;margin:12px 0}.g3>div{flex:1;background:var(--card);border-radius:12px;padding:10px;border:1px solid var(--line)}.g3 b{display:block;font-size:22px}.g3 span{font-size:12px;color:var(--mut)}
+.cr{display:grid;grid-template-columns:100px 1fr 44px 38px;gap:6px;align-items:center;font-size:14px;margin:7px 0;text-align:left}.cr small{color:var(--mut)}
+.bx{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bx i{display:block;height:100%;background:var(--pri)}
+.btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:700;background:var(--acc);color:#2a2000}.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}
+#start h1{font-size:34px;margin:6px 0}
+.cat{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:18px;font-weight:700;text-align:left}.cat small{color:var(--mut);font-size:13px;font-weight:500}.cat:active{background:var(--hl)}
+</style></head><body>
+<header><div><h1>Bilgi <span>Çengeli</span></h1><div id="cn" style="font-size:14px;color:var(--mut)"></div></div><div class="stats" id="st"><div id="tm">⏱ 00:00</div><div id="ht"></div></div></header>
+<div class="bar"><button id="pv">‹</button><div id="bar"></div><button id="nx">›</button></div>
+<div id="msg"></div>
+<div id="stage"><div id="board"></div></div>
+<div class="tools"><button class="p" id="ck">Kontrol Et</button><button id="hn">İpucu</button><button id="sk">Skor</button></div>
+<div id="kb"></div>
+<div id="start" class="ov open"><div class="card"></div></div><div id="cats" class="ov"><div class="card"></div></div><div id="res" class="ov"><div class="card"></div></div><div id="score" class="ov"><div class="card"></div></div>
+<script>
+const RAW=`g|ANKARA|Türkiye’nin başkenti
+g|NİL|Mısır’dan geçen uzun nehir
+g|KIZILIRMAK|Türkiye’nin en uzun nehri
+g|AĞRI|Türkiye’nin en yüksek dağı
+g|ERCİYES|Kayseri’deki sönmüş yanardağ
+g|SAHARA|Dünyanın en büyük sıcak çölü
+g|AMAZON|Güney Amerika’nın dev nehri ve ormanı
+g|PARİS|Eyfel Kulesi’nin şehri
+g|ROMA|Kolezyum’un bulunduğu başkent
+g|TOKYO|Japonya’nın başkenti
+g|LONDRA|Big Ben’in şehri
+g|BERLİN|Almanya’nın başkenti
+g|MADRİD|İspanya’nın başkenti
+g|ATİNA|Yunanistan’ın başkenti
+g|KAHİRE|Mısır’ın başkenti
+g|PEKİN|Çin’in başkenti
+g|MOSKOVA|Rusya’nın başkenti
+g|EVEREST|Dünyanın en yüksek zirvesi
+g|PASİFİK|En büyük okyanus
+g|NORVEÇ|Fiyortlarıyla ünlü ülke
+g|İSVİÇRE|Saati ve çikolatasıyla ünlü ülke
+g|HİNDİSTAN|Tac Mahal’in ülkesi
+g|AVUSTRALYA|Kanguruların kıtası ve ülkesi
+g|KANADA|Bayrağında akçaağaç yaprağı olan ülke
+g|BREZİLYA|Karnaval ve futbol ülkesi
+g|İSTANBUL|İki kıtayı birleştiren şehir
+g|İZMİR|Ege’nin incisi
+g|ANTALYA|Turizmin başkenti, Akdeniz kıyısında
+g|TRABZON|Sümela Manastırı’nın şehri
+g|KONYA|Mevlana’nın şehri
+g|BURSA|İskender kebabının ve Uludağ’ın şehri
+g|EDİRNE|Kırkpınar’ın ve Selimiye’nin şehri
+g|PAMUKKALE|Beyaz travertenleriyle ünlü yer
+g|ÇANAKKALE|Boğazıyla ünlü şehir
+g|MARMARA|Türkiye’nin iç denizi
+g|KARADENİZ|Hamsisiyle ünlü deniz
+g|AKDENİZ|Antalya’nın kıyısındaki deniz
+g|DİCLE|Fırat’la kardeş nehir
+g|FIRAT|Dicle’nin kardeşi
+g|TUNA|Avrupa’nın ikinci uzun nehri
+g|İTALYA|Çizme biçimindeki ülke
+g|JAPONYA|Doğan güneşin ülkesi
+g|ALPLER|Avrupa’nın dağ silsilesi
+g|VATİKAN|Dünyanın en küçük devleti
+g|KUDÜS|Üç dinin kutsal şehri
+g|MISIR|Piramitlerin ülkesi
+t|ATATÜRK|Cumhuriyet’in kurucusu
+t|FATİH|İstanbul’u fetheden padişah
+t|OSMAN|Osmanlı’nın kurucusu
+t|MALAZGİRT|1071’de Anadolu’nun kapısını açan savaş
+t|LOZAN|1923’te imzalanan barış antlaşması
+t|CUMHURİYET|29 Ekim 1923’te ilan edildi
+t|SELİMİYE|Mimar Sinan’ın ustalık eseri cami
+t|SİNAN|Süleymaniye’yi yapan mimar
+t|FİRAVUN|Eski Mısır hükümdarı
+t|PİRAMİT|Firavunların mezar yapısı
+t|SPARTA|Savaşçılarıyla ünlü antik şehir
+t|SEZAR|“Geldim, gördüm, yendim” diyen Romalı
+t|NAPOLYON|Waterloo’da yenilen Fransız imparator
+t|KOLOMBUS|Amerika’ya ulaşan denizci
+t|GUTENBERG|Matbaayı bulan kişi
+t|RÖNESANS|Avrupa’da yeniden doğuş dönemi
+t|KANUNİ|Muhteşem Süleyman’ın lakabı
+t|YENİÇERİ|Osmanlı’nın seçkin piyade ordusu
+t|ANITKABİR|Atatürk’ün Ankara’daki mezarı
+t|HİTİT|Hattuşa’yı başkent yapan Anadolu uygarlığı
+t|SÜMER|Çiviyazısını bulan uygarlık
+t|EFES|Artemis Tapınağı’nın antik kenti
+t|TRUVA|Tahta at efsanesinin antik kenti
+t|SAKARYA|Meydan Muharebesi’nin yapıldığı nehir
+b|ATOM|Maddenin en küçük birimi
+b|GÜNEŞ|Sistemimizin yıldızı
+b|MARS|Kızıl gezegen
+b|SATÜRN|Halkalarıyla ünlü gezegen
+b|JÜPİTER|En büyük gezegen
+b|VENÜS|Güneş’e ikinci yakın gezegen
+b|MERKÜR|Güneş’e en yakın gezegen
+b|NEPTÜN|Güneş sisteminin en uzak gezegeni
+b|DÜNYA|Üzerinde yaşadığımız gezegen
+b|HÜCRE|Canlıların yapı taşı
+b|OKSİJEN|Solunumda kullandığımız gaz
+b|KARBON|Elmasın ve kömürün elementi
+b|HİDROJEN|En hafif element
+b|ALTIN|Simgesi Au olan değerli metal
+b|GÜMÜŞ|Simgesi Ag olan metal
+b|DEMİR|Simgesi Fe olan metal
+b|NEWTON|Yerçekimini açıklayan bilim insanı
+b|EİNSTEİN|Görelilik kuramının sahibi
+b|TESLA|Alternatif akımın öncüsü mucit
+b|EDİSON|Ampulü geliştiren mucit
+b|DARWİN|Evrim kuramının babası
+b|KALP|Kanı pompalayan organ
+b|BEYİN|Düşünce organımız
+b|AKCİĞER|Solunum organı
+b|KARACİĞER|Vücudun en büyük bezi
+b|FOTOSENTEZ|Bitkilerin güneşle besin üretmesi
+b|MIKNATIS|Demiri çeken cisim
+b|VİTAMİN|Portakaldaki C bunlardandır
+b|PROTEİN|Et ve yumurtadaki yapı taşı
+b|GALAKSİ|Samanyolu bir tanesidir
+b|YILDIZ|Geceleri gökte parlar
+b|İNTERNET|Dünyayı saran ağ
+b|BİLGİSAYAR|Klavyesi ve faresi olan makine
+b|ROBOT|Mekanik yapay işçi
+b|ELMAS|En sert doğal madde
+b|TERMOMETRE|Sıcaklık ölçer
+b|MERCEK|Büyüteçte bulunur
+e|ŞEKSPİR|Hamlet’in yazarı
+e|DANTE|İlahi Komedya’nın yazarı
+e|HOMEROS|İlyada’nın şairi
+e|DONKİŞOT|Yel değirmenlerine saldıran şövalye
+e|LEONARDO|Mona Lisa’nın ressamı
+e|PİCASSO|Guernica’nın ressamı
+e|MOZART|Küçük Gece Müziği’nin bestecisi
+e|BEETHOVEN|Sağır besteci, 9. Senfoni
+e|BAĞLAMA|Anadolu’nun telli çalgısı
+e|KANUN|Telli geleneksel çalgı
+e|DAVUL|Zurnanın eşlikçisi
+e|ZURNA|Davulun eşi
+e|OPERA|Şarkıyla anlatılan sahne eseri
+e|BALE|Dansla anlatılan sahne sanatı
+e|SİNEMA|Yedinci sanat
+e|TİYATRO|Sahnede oynanan sanat
+e|HEYKEL|Mermerden oyulur
+e|MÜZE|Eserlerin sergilendiği yer
+e|ROMAN|Uzun kurgusal anlatı
+e|ŞİİR|Dizelerle yazılır
+e|DESTAN|Kahramanlık anlatısı
+e|MASAL|“Bir varmış, bir yokmuş” ile başlar
+e|ATASÖZÜ|Kalıplaşmış öğüt sözü
+e|DEYİM|Mecaz anlamlı söz kalıbı
+e|NASREDDİN|Fıkralarıyla ünlü hoca
+e|KARAGÖZ|Hacivat’ın gölge oyunu arkadaşı
+e|HACİVAT|Karagöz’ün arkadaşı
+e|KÜTÜPHANE|Kitapların evi
+e|ÇALIKUŞU|Feride’nin romanı
+e|MEVLANA|Mesnevi’nin yazarı
+s|FUTBOL|Dünyanın en popüler sporu
+s|BASKETBOL|Potaya top atılan spor
+s|VOLEYBOL|File üzerinden oynanır
+s|TENİS|Raketle oynanan spor
+s|YÜZME|Havuzda yapılan spor
+s|MARATON|42 kilometrelik koşu
+s|OLİMPİYAT|Dört yılda bir yapılan oyunlar
+s|GÜREŞ|Türklerin geleneksel sporu
+s|KIRKPINAR|Edirne’de yapılan yağlı güreş
+s|OKÇULUK|Ok ve yayla yapılan spor
+s|CİRİT|Atlı geleneksel Türk sporu
+s|SATRANÇ|Şah ve vezirli zihin oyunu
+s|GOL|Futbolda sevinç anı
+s|PENALTI|Ceza sahasından 11 metreden atış
+s|HAKEM|Maçı yöneten kişi
+s|KALECİ|Eldivenli oyuncu
+s|KORNER|Köşe vuruşu
+s|OFSAYT|Futbolda ihlal kuralı
+s|RAKET|Tenis aracı
+s|MADALYA|Sporcuya verilen ödül
+s|KUPA|Şampiyonun kaldırdığı ödül
+k|ELMA|Newton’un başına düşen meyve
+k|MUZ|Sarı tropik meyve
+k|ÇİLEK|Kırmızı, yeşil taçlı meyve
+k|KARPUZ|Yeşil kabuklu, kırmızı içli yaz meyvesi
+k|BAKLAVA|Antep fıstıklı tatlı
+k|DÖNER|Şişte dönen et yemeği
+k|LAHMACUN|İnce hamurlu kıymalı yemek
+k|SİMİT|Susamlı halka
+k|ÇAY|En çok içilen içecek
+k|KAHVE|Kırk yıl hatırı olan içecek
+k|AYRAN|Yoğurttan yapılan içecek
+k|ZEYTİN|Zeytinyağının kaynağı
+k|BAL|Arıların ürünü
+k|ARI|Bal yapan böcek
+k|ASLAN|Ormanlar kralı
+k|FİL|En büyük kara hayvanı
+k|ZÜRAFA|En uzun boyunlu hayvan
+k|PENGUEN|Uçamayan kutup kuşu
+k|KARTAL|Yırtıcı bir kuş
+k|DEVE|Çölün gemisi
+k|YUNUS|Zeki deniz memelisi
+k|BALİNA|Denizin en büyük memelisi
+k|KAPLAN|Çizgili büyük kedi
+k|PANDA|Bambu yiyen siyah beyaz ayı
+k|KANGURU|Torbalı Avustralya hayvanı
+k|LEYLEK|Göçmen bir kuş
+k|GÜL|Dikenli aşk çiçeği
+k|LALE|Lale Devri’nin çiçeği
+k|PAPATYA|Beyaz yapraklı sarı göbekli çiçek
+k|SAAT|Zamanı gösterir
+k|TAKVİM|Günleri gösterir
+k|HARİTA|Yeryüzünü gösteren çizim
+k|PUSULA|Yönü gösterir
+k|ANAHTAR|Kapıyı açar
+k|BİSİKLET|İki tekerlekli pedallı araç
+k|UÇAK|Havada giden araç
+k|GEMİ|Denizde giden dev araç
+k|TREN|Raylarda giden araç
+k|METRO|Yer altı treni
+k|KÖPRÜ|Nehrin iki yakasını bağlar
+k|KALE|Surlarla çevrili yapı
+k|HAFTA|Yedi günlük süre
+k|OCAK|Yılın ilk ayı
+k|ŞUBAT|Yılın en kısa ayı
+k|EYLÜL|Okulların açıldığı ay
+k|ARALIK|Yılın son ayı
+k|RAMAZAN|Oruç ayı
+k|ALFABE|Harflerin sıralı dizisi
+k|SÖZLÜK|Sözcüklerin anlamını verir
+g|KAPADOKYA|Peri bacalarıyla ünlü tarihi bölge
+g|NEVŞEHİR|Göreme’nin ve peri bacalarının bulunduğu il`;
+const CATS={h:'Karışık',g:'Coğrafya',t:'Tarih',b:'Bilim',e:'Sanat & Edebiyat',s:'Spor',k:'Genel Kültür'};
+const DB=RAW.split('\n').map(l=>{const [c,a,q]=l.split('|');return{c,a:[...a],q}});
+const N=8,$=s=>document.querySelector(s),tr=s=>s.toLocaleUpperCase('tr');
+let cat='h',P,cur,t0,tmr,hints=0,done=false;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(r,c)=>$(`#board [data-r="${r}"][data-c="${c}"]`),LT=(r,c)=>el(r,c).querySelector('.l');
+const cells=()=>[...document.querySelectorAll('#board .cell')];
+function newGame(){if(P&&!P.banked)bank();const pool=cat=='h'?DB:DB.filter(x=>x.c==cat);
+P=shuffle(pool).slice(0,N).map((w,i)=>({...w,n:i+1}));
+const mx=Math.max(...P.map(w=>w.a.length));const bd=$('#board');bd.style.setProperty('--n',mx);
+bd.innerHTML=P.map((w,r)=>`<div class="row" data-w="${r}"><div class="q"><b>${w.n}</b>${w.q} (${w.a.length})</div><div class="cs">${w.a.map((_,c)=>`<div class="cell" data-r="${r}" data-c="${c}"><span class="l"></span></div>`).join('')}</div></div>`).join('');
+hints=0;done=false;$('#msg').style.display='none';cur={r:0,c:0};$('#cn').textContent=EM[cat]+' '+CATS[cat];$('#ck').textContent='Kontrol Et';paint();live()}
+function paint(){cells().forEach(e=>e.classList.remove('cur'));document.querySelectorAll('.row').forEach(e=>e.classList.toggle('on',+e.dataset.w==cur.r));
+const w=P[cur.r],ce=el(cur.r,cur.c);ce.classList.add('cur');ce.closest('.row').scrollIntoView({block:'nearest'});
+$('#bar').textContent=`${w.n}. ${w.q} (${w.a.length} harf)`}
+function step(k){const j=cur.c+k;if(j<0||j>=P[cur.r].a.length)return;cur.c=j;paint()}
+function jump(k){cur={r:(cur.r+k+P.length)%P.length,c:0};paint()}
+const won=()=>cells().every(e=>e.querySelector('.l').textContent===P[e.dataset.r].a[e.dataset.c]);
+function finishOld(){if(done)return;done=true;bank();const t=tot();const m=$('#msg');m.style.display='block';m.textContent=`🎉 Bulmaca tamam! Genel başarı %${t.p} (${t.k}/${t.s}). Devam için “Yeni”ye bas.`}
+function put(ch){const e=el(cur.r,cur.c);e.classList.remove('ok','bad');LT(cur.r,cur.c).textContent=ch;live()}
+function adv(){if(cur.c>=P[cur.r].a.length-1){if(cur.r<P.length-1)jump(1)}else step(1)}
+function type(ch){if(done)return;put(ch);if(won())return finish();adv()}
+function back(){if(done)return;if(LT(cur.r,cur.c).textContent)put('');else{step(-1);put('')}}
+
+let S={seen:0,ok:0,c:{}};try{S=JSON.parse(localStorage.getItem('bc_s'))||S}catch(e){}
+const save=()=>{try{localStorage.setItem('bc_s',JSON.stringify(S))}catch(e){}};
+const isOk=w=>{const r=P.indexOf(w);return !w.h&&w.a.every((ch,c)=>LT(r,c).textContent===ch)};
+function tot(){const c=P&&!P.banked?P:[];const s=S.seen+c.length,k=S.ok+c.filter(isOk).length;return{s,k,p:s?Math.round(k/s*100):0}}
+function live(){const t=tot();$('#ht').textContent=`${t.s} kelime · %${t.p}`}
+function bank(){P.banked=true;P.forEach(w=>{const ok=isOk(w)?1:0;S.seen++;S.ok+=ok;const k=S.c[w.c]||(S.c[w.c]={s:0,k:0});k.s++;k.k+=ok});save();live()}
+function tick(){const s=(Date.now()-t0)/1000|0;$('#tm').textContent='⏱ '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startCard(){$('#start .card').innerHTML=`<div style="font-size:56px">🧩</div><h1>Bilgi <span style="color:var(--acc)">Çengeli</span></h1><p style="color:var(--mut);font-size:16px">Genel kültür bulmacası. Kategorini seç, kelimeleri bul, başarı oranını yükselt.</p>${S.seen?`<p style="font-size:15px">Şimdiye kadar: <b>${S.seen}</b> kelime · <b>%${Math.round(S.ok/S.seen*100)}</b> doğru</p>`:''}<button class="btn" id="go">Başla</button>`}
+function showScore(){const t=tot(),s=t0?(Date.now()-t0)/1000|0:0;const cc=JSON.parse(JSON.stringify(S.c));
+if(P&&!P.banked)P.forEach(w=>{const a=cc[w.c]||(cc[w.c]={s:0,k:0});a.s++;a.k+=isOk(w)?1:0});
+const rows=Object.entries(CATS).filter(([k])=>k!='h').map(([k,v])=>{const a=cc[k]||{s:0,k:0},p=a.s?Math.round(a.k/a.s*100):0;return `<div class="cr"><span>${v}</span><div class="bx"><i style="width:${p}%"></i></div><b>${a.s?'%'+p:'-'}</b><small>${a.k}/${a.s}</small></div>`}).join('');
+$('#score .card').innerHTML=`<h2 style="margin:0">Skor</h2><div class="big">%${t.p}</div><div class="g3"><div><b>${t.s}</b><span>Çıkan kelime</span></div><div><b>${t.k}</b><span>Doğru</span></div><div><b>${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</b><span>Süre</span></div></div>${rows}<button class="btn" id="sx">Devam Et</button><button class="btn g" id="sr">Skoru Sıfırla</button>`;
+$('#score').classList.add('open')}
+$('#start').addEventListener('click',e=>{if(e.target.id=='go'){$('#start').classList.remove('open');if(!t0){t0=Date.now();tmr=setInterval(tick,500)}openCats()}});
+$('#score').addEventListener('click',e=>{if(e.target.id=='sx')$('#score').classList.remove('open');if(e.target.id=='sr'){S={seen:0,ok:0,c:{}};if(P)P.banked=true;save();newGame();showScore()}});
+$('#sk').onclick=showScore;$('#st').onclick=showScore;
+
+const EM={h:'🎲',g:'🌍',t:'🏛️',b:'🔬',e:'🎭',s:'⚽',k:'💡'};
+function finish(){checkAll()}
+function openCats(){$('#cats .card').innerHTML=`<h2 style="margin:0 0 4px">Nereden devam edelim?</h2><p style="color:var(--mut);margin:0 0 10px">Bir kategori seç</p>${Object.entries(CATS).map(([k,v])=>{const a=k=='h'?{s:S.seen,k:S.ok}:(S.c[k]||{s:0,k:0});return `<button class="cat" data-k="${k}"><span>${EM[k]} ${v}</span><small>${a.s?'%'+Math.round(a.k/a.s*100)+' · '+a.s+' kelime':'Yeni'}</small></button>`}).join('')}`;$('#cats').classList.add('open')}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.k;$('#cats').classList.remove('open');newGame()});
+function checkAll(){if(done){$('#res').classList.add('open');return}
+const bad=P.filter(w=>!isOk(w));
+cells().forEach(e=>{const v=e.querySelector('.l').textContent;e.classList.remove('ok','bad');e.classList.add(v===P[e.dataset.r].a[e.dataset.c]?'ok':'bad')});
+done=true;bank();const ok=P.length-bad.length,t=tot();$('#ck').textContent='Sonuç';
+$('#res .card').innerHTML=`<div style="font-size:48px">${ok==P.length?'🎉':ok*2>=P.length?'👏':'💪'}</div><h2 style="margin:4px 0">${ok}/${P.length} doğru</h2><p style="color:var(--mut);margin:0">${CATS[cat]} · genel başarı %${t.p}</p>${bad.length?`<div style="text-align:left;margin:12px 0">${bad.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:15px"><b style="color:var(--acc)">${w.n}</b> ${w.q}<br><b>${w.a.join('')}</b>${w.h?' <small>(ipucu kullanıldı)</small>':''}</div>`).join('')}</div>`:'<p>Hepsini bildin!</p>'}<button class="btn" id="rn">Devam: ${CATS[cat]}</button><button class="btn g" id="rc">Başka Kategori Seç</button><button class="btn g" id="rb">Tahtaya Bak</button>`;
+$('#res').classList.add('open')}
+$('#res').addEventListener('click',e=>{const id=e.target.id;if(id=='rn'){$('#res').classList.remove('open');newGame()}if(id=='rc'){$('#res').classList.remove('open');openCats()}if(id=='rb')$('#res').classList.remove('open')});
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c){cur={r:+c.dataset.r,c:+c.dataset.c};paint()}else{const r=e.target.closest('.row');if(r){cur={r:+r.dataset.w,c:0};paint()}}});
+$('#kb').innerHTML=['QWERTYUIOPĞÜ','ASDFGHJKLŞİ','ZXCVBNMÖÇ⌫'].map(r=>`<div class="kr">${[...r].map(k=>`<button data-k="${k}"${k=='⌫'?' class="w"':''}>${k}</button>`).join('')}</div>`).join('');
+$('#kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k=='⌫'?back():type(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||document.querySelector('.ov.open'))return;const k=e.key;
+if(k=='Backspace')return back();
+if(k=='ArrowRight')return step(1);if(k=='ArrowLeft')return step(-1);
+if(k=='ArrowDown'){e.preventDefault();return jump(1)}if(k=='ArrowUp'){e.preventDefault();return jump(-1)}
+if(/^\p{L}$/u.test(k))type(tr(k))});
+$('#pv').onclick=()=>jump(-1);$('#nx').onclick=()=>jump(1);
+$('#ck').onclick=checkAll;
+$('#hn').onclick=()=>{if(done)return;P[cur.r].h=true;put(P[cur.r].a[cur.c]);hints++;if(won())finish();else adv()};
+newGame();P.banked=true;startCard();live();
+</script></body></html>
