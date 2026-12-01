@@ -41,6 +41,7 @@ h1{margin:0;font-size:22px}h1 span{color:var(--acc)}
 .btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:700;background:var(--acc);color:#2a2000}.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}
 #start h1{font-size:34px;margin:6px 0}
 .cat{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:18px;font-weight:700;text-align:left}.cat small{color:var(--mut);font-size:13px;font-weight:500}.cat:active{background:var(--hl)}
+.cell{position:relative}.fx{position:absolute;right:3px;bottom:0;font-size:calc(var(--s)*.32);font-weight:800;color:var(--ok)}.cell.bad.miss .l{color:var(--ok);opacity:.6}
 </style></head><body>
 <header><div><h1>Bilgi <span>Çengeli</span></h1><div id="cn" style="font-size:14px;color:var(--mut)"></div></div><div class="stats" id="st"><div id="tm">⏱ 00:00</div><div id="ht"></div></div></header>
 <div class="bar"><button id="pv">‹</button><div id="bar"></div><button id="nx">›</button></div>
@@ -307,7 +308,7 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)r
 function checkAll(){if(done){$('#res').classList.add('open');return}
 const bad=P.filter(w=>!isOk(w));
 cells().forEach(e=>{const v=e.querySelector('.l').textContent;e.classList.remove('ok','bad');e.classList.add(v===P[e.dataset.r].a[e.dataset.c]?'ok':'bad')});
-done=true;bank();const ok=P.length-bad.length,t=tot();$('#ck').textContent='Sonuç';
+done=true;bank();cells().forEach(e=>{const L=e.querySelector('.l'),c=P[e.dataset.r].a[e.dataset.c];if(L.textContent!==c){if(L.textContent)e.insertAdjacentHTML('beforeend',`<span class="fx">${c}</span>`);else{L.textContent=c;e.classList.add('miss')}}});const ok=P.length-bad.length,t=tot();$('#ck').textContent='Sonuç';
 $('#res .card').innerHTML=`<div style="font-size:48px">${ok==P.length?'🎉':ok*2>=P.length?'👏':'💪'}</div><h2 style="margin:4px 0">${ok}/${P.length} doğru</h2><p style="color:var(--mut);margin:0">${CATS[cat]} · genel başarı %${t.p}</p>${bad.length?`<div style="text-align:left;margin:12px 0">${bad.map(w=>`<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:15px"><b style="color:var(--acc)">${w.n}</b> ${w.q}<br><b>${w.a.join('')}</b>${w.h?' <small>(ipucu kullanıldı)</small>':''}</div>`).join('')}</div>`:'<p>Hepsini bildin!</p>'}<button class="btn" id="rn">Devam: ${CATS[cat]}</button><button class="btn g" id="rc">Başka Kategori Seç</button><button class="btn g" id="rb">Tahtaya Bak</button>`;
 $('#res').classList.add('open')}
 $('#res').addEventListener('click',e=>{const id=e.target.id;if(id=='rn'){$('#res').classList.remove('open');newGame()}if(id=='rc'){$('#res').classList.remove('open');openCats()}if(id=='rb')$('#res').classList.remove('open')});
